@@ -1,0 +1,199 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidHospitalSettings(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.hospitalName is string && data.hospitalName.size() >= 1 && data.hospitalName.size() <= 100 &&
+             (!('hospitalSubtitle' in data) || (data.hospitalSubtitle is string && data.hospitalSubtitle.size() <= 120)) &&
+             data.doctorName is string && data.doctorName.size() >= 1 && data.doctorName.size() <= 80 &&
+             (!('qualification' in data) || (data.qualification is string && data.qualification.size() <= 100)) &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 200 &&
+             data.phonePrimary is string && data.phonePrimary.size() >= 5 && data.phonePrimary.size() <= 20 &&
+             (!('phoneSecondary' in data) || (data.phoneSecondary is string && data.phoneSecondary.size() <= 20)) &&
+             data.openingDate is string && data.openingDate.size() >= 1 && data.openingDate.size() <= 40 &&
+             data.totalBeds is number && data.totalBeds >= 1 && data.totalBeds <= 100 &&
+             data.defaultOpdFee is number && data.defaultOpdFee >= 0 &&
+             data.defaultBedCharge is number && data.defaultBedCharge >= 0 &&
+             data.uhidPrefix is string && data.uhidPrefix.size() >= 1 && data.uhidPrefix.size() <= 12 &&
+             data.darkUnderlineName is bool &&
+             data.darkThemeEnabled is bool &&
+             data.autoDailyBackup is bool &&
+             (!('backupTreeUri' in data) || (data.backupTreeUri is string && data.backupTreeUri.size() <= 500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPatient(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.uhid is string && data.uhid.size() >= 3 && data.uhid.size() <= 40 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.age is string && data.age.size() >= 1 && data.age.size() <= 20 &&
+             data.gender in ['Male', 'Female', 'Other'] &&
+             (!('mobile' in data) || (data.mobile is string && data.mobile.size() <= 20)) &&
+             (!('guardianName' in data) || (data.guardianName is string && data.guardianName.size() <= 100)) &&
+             (!('address' in data) || (data.address is string && data.address.size() <= 250)) &&
+             data.department in ['OPD', 'IPD', 'OT', 'EMERGENCY'] &&
+             data.status in ['OPD', 'ADMITTED', 'OT', 'EMERGENCY', 'DISCHARGED', 'LAMA', 'REFERRED', 'BIRTH', 'DEATH'] &&
+             data.bedNumber is number && data.bedNumber >= 0 && data.bedNumber <= 100 &&
+             (!('diagnosis' in data) || (data.diagnosis is string && data.diagnosis.size() <= 400)) &&
+             (!('prescription' in data) || (data.prescription is string && data.prescription.size() <= 2000)) &&
+             (!('vitals' in data) || (data.vitals is string && data.vitals.size() <= 200)) &&
+             (!('clinicalNotes' in data) || (data.clinicalNotes is string && data.clinicalNotes.size() <= 2000)) &&
+             (!('dispositionDetail' in data) || (data.dispositionDetail is string && data.dispositionDetail.size() <= 500)) &&
+             data.admitDateKey is string && data.admitDateKey.size() >= 1 && data.admitDateKey.size() <= 20 &&
+             data.admitTimeDisplay is string && data.admitTimeDisplay.size() >= 1 && data.admitTimeDisplay.size() <= 40 &&
+             data.admitEpochMs is number && data.admitEpochMs >= 0 &&
+             (!('dischargeTimeDisplay' in data) || (data.dischargeTimeDisplay is string && data.dischargeTimeDisplay.size() <= 40)) &&
+             data.totalBilled is number && data.totalBilled >= 0 &&
+             data.discountAmount is number && data.discountAmount >= 0 &&
+             data.paidAmount is number && data.paidAmount >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTransaction(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             (!('patientId' in data) || (data.patientId is string && data.patientId.size() <= 128)) &&
+             (!('patientUhid' in data) || (data.patientUhid is string && data.patientUhid.size() <= 40)) &&
+             (!('patientName' in data) || (data.patientName is string && data.patientName.size() <= 100)) &&
+             data.txType in ['CHARGE', 'DISCOUNT', 'PAYMENT', 'EXPENSE'] &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.paymentMode in ['CASH', 'UPI', 'CARD', 'BANK', 'N/A'] &&
+             data.amount is number && data.amount > 0 &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             data.timeDisplay is string && data.timeDisplay.size() >= 1 && data.timeDisplay.size() <= 40 &&
+             data.epochMs is number && data.epochMs >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'hospitalName', 'doctorName', 'address', 'phonePrimary',
+                         'openingDate', 'totalBeds', 'defaultOpdFee', 'defaultBedCharge',
+                         'uhidPrefix', 'darkUnderlineName', 'darkThemeEnabled',
+                         'autoDailyBackup', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'hospitalName', 'hospitalSubtitle', 'doctorName', 'qualification',
+                         'address', 'phonePrimary', 'phoneSecondary', 'openingDate', 'totalBeds',
+                         'defaultOpdFee', 'defaultBedCharge', 'uhidPrefix', 'darkUnderlineName',
+                         'darkThemeEnabled', 'autoDailyBackup', 'backupTreeUri', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidHospitalSettings(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       isValidHospitalSettings(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'hospitalName', 'hospitalSubtitle', 'doctorName', 'qualification',
+                         'address', 'phonePrimary', 'phoneSecondary', 'openingDate', 'totalBeds',
+                         'defaultOpdFee', 'defaultBedCharge', 'uhidPrefix', 'darkUnderlineName',
+                         'darkThemeEnabled', 'autoDailyBackup', 'backupTreeUri', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+
+    match /users/{userId}/patients/{patientId} {
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(patientId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'uhid', 'name', 'age', 'gender', 'department', 'status',
+                         'bedNumber', 'admitDateKey', 'admitTimeDisplay', 'admitEpochMs',
+                         'totalBilled', 'discountAmount', 'paidAmount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'uhid', 'name', 'age', 'gender', 'mobile', 'guardianName',
+                         'address', 'department', 'status', 'bedNumber', 'diagnosis',
+                         'prescription', 'vitals', 'clinicalNotes', 'dispositionDetail',
+                         'admitDateKey', 'admitTimeDisplay', 'admitEpochMs',
+                         'dischargeTimeDisplay', 'totalBilled', 'discountAmount',
+                         'paidAmount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPatient(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(patientId) &&
+                       isValidPatient(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().uhid == existing().uhid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'age', 'gender', 'mobile', 'guardianName', 'address',
+                         'department', 'status', 'bedNumber', 'diagnosis', 'prescription',
+                         'vitals', 'clinicalNotes', 'dispositionDetail', 'admitDateKey',
+                         'admitTimeDisplay', 'admitEpochMs', 'dischargeTimeDisplay',
+                         'totalBilled', 'discountAmount', 'paidAmount', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(patientId);
+    }
+
+    match /users/{userId}/transactions/{txId} {
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(txId) &&
+                       incoming().userId == userId &&
+                       incoming().keys().hasAll([
+                         'userId', 'txType', 'category', 'paymentMode', 'amount',
+                         'dateKey', 'timeDisplay', 'epochMs', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'patientId', 'patientUhid', 'patientName',
+                         'txType', 'category', 'paymentMode', 'amount', 'note',
+                         'dateKey', 'timeDisplay', 'epochMs', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTransaction(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(txId) &&
+                       isValidTransaction(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'patientId', 'patientUhid', 'patientName', 'txType', 'category',
+                         'paymentMode', 'amount', 'note', 'dateKey', 'timeDisplay',
+                         'epochMs', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(txId);
+    }
+  }
+}

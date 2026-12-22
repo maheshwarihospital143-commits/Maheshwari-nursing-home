@@ -1,0 +1,6 @@
+{
+  "name": "MNH Hospital",
+  "description": "24/7 Hospital & Nursing Home Management System for Maheshwari Hospital Dehgawan with 20-bed IPD/OPD/OT tracking, UHID, billing, ledger, certificates, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

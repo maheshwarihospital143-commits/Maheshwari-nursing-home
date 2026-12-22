@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "HospitalSettings": {
+      "title": "HospitalSettings",
+      "description": "Customizable settings for MNH Hospital (Maheshwari Hospital Dehgawan).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "hospitalName": { "type": "string", "description": "Hospital display name" },
+        "hospitalSubtitle": { "type": "string", "description": "Subtitle or tagline" },
+        "doctorName": { "type": "string", "description": "Lead doctor name" },
+        "qualification": { "type": "string", "description": "Doctor qualification and registration" },
+        "address": { "type": "string", "description": "Hospital address and PIN" },
+        "phonePrimary": { "type": "string", "description": "Primary emergency phone" },
+        "phoneSecondary": { "type": "string", "description": "Secondary phone" },
+        "openingDate": { "type": "string", "description": "Hospital opening date" },
+        "totalBeds": { "type": "integer", "description": "Total beds configured (default 20)" },
+        "defaultOpdFee": { "type": "number", "description": "Default OPD consultation fee" },
+        "defaultBedCharge": { "type": "number", "description": "Default daily IPD bed charge" },
+        "uhidPrefix": { "type": "string", "description": "UHID prefix (e.g. MNH)" },
+        "darkUnderlineName": { "type": "boolean", "description": "Render patient names with dark underline" },
+        "darkThemeEnabled": { "type": "boolean", "description": "Enable dark theme mode" },
+        "autoDailyBackup": { "type": "boolean", "description": "Auto-generate 24h date-by-date backup files" },
+        "backupTreeUri": { "type": "string", "description": "Optional SAF folder URI for backups" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId",
+        "hospitalName",
+        "doctorName",
+        "address",
+        "phonePrimary",
+        "openingDate",
+        "totalBeds",
+        "defaultOpdFee",
+        "defaultBedCharge",
+        "uhidPrefix",
+        "darkUnderlineName",
+        "darkThemeEnabled",
+        "autoDailyBackup",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PatientRecord": {
+      "title": "PatientRecord",
+      "description": "Patient clinical, bed, UHID, disposition, and billing summary record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "uhid": { "type": "string", "description": "Auto-generated Unique Health ID" },
+        "name": { "type": "string", "description": "Patient full name" },
+        "age": { "type": "string", "description": "Patient age" },
+        "gender": { "type": "string", "enum": ["Male", "Female", "Other"] },
+        "mobile": { "type": "string", "description": "Patient mobile number" },
+        "guardianName": { "type": "string", "description": "Father/Spouse/Guardian name" },
+        "address": { "type": "string", "description": "Patient address" },
+        "department": { "type": "string", "enum": ["OPD", "IPD", "OT", "EMERGENCY"] },
+        "status": {
+          "type": "string",
+          "enum": ["OPD", "ADMITTED", "OT", "EMERGENCY", "DISCHARGED", "LAMA", "REFERRED", "BIRTH", "DEATH"]
+        },
+        "bedNumber": { "type": "integer", "description": "Assigned bed 1..totalBeds or 0 for OPD" },
+        "diagnosis": { "type": "string", "description": "Primary diagnosis or complaint" },
+        "prescription": { "type": "string", "description": "Medicines and prescription advice" },
+        "vitals": { "type": "string", "description": "BP, Pulse, Temp, SpO2" },
+        "clinicalNotes": { "type": "string", "description": "Doctor notes / OT summary" },
+        "dispositionDetail": { "type": "string", "description": "LAMA/Refer/Birth/Death details" },
+        "admitDateKey": { "type": "string", "description": "YYYY-MM-DD registration date" },
+        "admitTimeDisplay": { "type": "string", "description": "Formatted date and time" },
+        "admitEpochMs": { "type": "integer", "description": "Epoch milliseconds" },
+        "dischargeTimeDisplay": { "type": "string", "description": "Discharge/LAMA/Refer timestamp" },
+        "totalBilled": { "type": "number", "description": "Gross billed amount" },
+        "discountAmount": { "type": "number", "description": "Less / discount amount" },
+        "paidAmount": { "type": "number", "description": "Total amount paid" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId",
+        "uhid",
+        "name",
+        "age",
+        "gender",
+        "department",
+        "status",
+        "bedNumber",
+        "admitDateKey",
+        "admitTimeDisplay",
+        "admitEpochMs",
+        "totalBilled",
+        "discountAmount",
+        "paidAmount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LedgerTransaction": {
+      "title": "LedgerTransaction",
+      "description": "Per-patient charge/discount/payment or daily hospital Len-Den ledger entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "patientId": { "type": "string", "description": "Associated patient doc ID or empty" },
+        "patientUhid": { "type": "string", "description": "Associated patient UHID or empty" },
+        "patientName": { "type": "string", "description": "Associated patient name or empty" },
+        "txType": { "type": "string", "enum": ["CHARGE", "DISCOUNT", "PAYMENT", "EXPENSE"] },
+        "category": { "type": "string", "description": "Billing or ledger category" },
+        "paymentMode": { "type": "string", "enum": ["CASH", "UPI", "CARD", "BANK", "N/A"] },
+        "amount": { "type": "number", "description": "Positive transaction amount" },
+        "note": { "type": "string", "description": "Optional note" },
+        "dateKey": { "type": "string", "description": "YYYY-MM-DD date key for date-by-date Len-Den" },
+        "timeDisplay": { "type": "string", "description": "Formatted time" },
+        "epochMs": { "type": "integer", "description": "Epoch milliseconds" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId",
+        "txType",
+        "category",
+        "paymentMode",
+        "amount",
+        "dateKey",
+        "timeDisplay",
+        "epochMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/HospitalSettings" },
+      "description": "Hospital profile, doctor info, 20-bed defaults, and customization settings."
+    },
+    "/users/{userId}/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/PatientRecord" },
+      "description": "Real-time patient records across OPD, IPD, OT, Emergency, Birth/Death, LAMA/Refer/Discharge."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/LedgerTransaction" },
+      "description": "Per-patient charges/discounts/payments and date-by-date Len-Den cashbook transactions."
+    }
+  }
+}
